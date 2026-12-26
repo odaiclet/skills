@@ -1,0 +1,10 @@
+{
+  "name": "ai-agent-creation",
+  "description": "Skills for designing, building and testing AI agents.",
+  "author": {
+    "name": "Odaiclet Piccinini",
+    "url": "https://github.com/odaiclet"
+  },
+  "repository": "https://github.com/odaiclet/skills",
+  "license": "MIT"
+}

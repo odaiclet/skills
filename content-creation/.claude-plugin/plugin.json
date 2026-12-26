@@ -1,0 +1,10 @@
+{
+  "name": "content-creation",
+  "description": "Skills for planning, designing and improving videos, posts and brand visuals.",
+  "author": {
+    "name": "Odaiclet Piccinini",
+    "url": "https://github.com/odaiclet"
+  },
+  "repository": "https://github.com/odaiclet/skills",
+  "license": "MIT"
+}

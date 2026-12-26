@@ -1,0 +1,10 @@
+{
+  "name": "for-students",
+  "description": "Skills for studying, assignments and exam preparation.",
+  "author": {
+    "name": "Odaiclet Piccinini",
+    "url": "https://github.com/odaiclet"
+  },
+  "repository": "https://github.com/odaiclet/skills",
+  "license": "MIT"
+}

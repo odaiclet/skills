@@ -1,0 +1,32 @@
+# Content creation
+
+Skills for planning, designing and improving videos, posts and brand visuals.
+## Skills
+
+| Skill | What you get |
+|---|---|
+| [brand-style-guide-builder](skills/brand-style-guide-builder/SKILL.md) | A style guide with exact fonts, colors and layouts, made by picking from pictures |
+| [instagram-audit](skills/instagram-audit/SKILL.md) | A one-page report on your own Instagram account, with three changes to make next |
+| [instagram-inspiration](skills/instagram-inspiration/SKILL.md) | Breakout reels from accounts you admire, turned into three ideas for your own series |
+| [reel-ideator](skills/reel-ideator/SKILL.md) | A kit you can film from: hook, timed script, subtitles, cover, caption and comment reply |
+| [youtube-video-pipeline](skills/youtube-video-pipeline/SKILL.md) | A narrated video, from idea to thumbnail, with your approval at each costly step |
+
+The two Instagram skills need the Claude in Chrome extension, or screenshots if you don't use it. Instagram's terms restrict automated collection, so read the note at the top of each one first.
+
+## Install
+
+**Claude Code**
+
+```
+/plugin marketplace add odaiclet/skills
+/plugin install content-creation@odaiclet
+```
+
+**Codex**
+
+```
+codex plugin marketplace add odaiclet/skills
+codex plugin add content-creation@odaiclet
+```
+
+Then ask as usual, for example: "Make me a style guide for my Instagram."

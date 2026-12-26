@@ -1,0 +1,20 @@
+{
+  "name": "odaiclet",
+  "owner": {
+    "name": "Odaiclet Piccinini",
+    "url": "https://github.com/odaiclet"
+  },
+  "description": "Short, practical skills for AI assistants, grouped by area.",
+  "plugins": [
+    {
+      "name": "software-engineering",
+      "source": "./software-engineering",
+      "description": "Skills for planning, writing, testing and reviewing code."
+    },
+    {
+      "name": "content-creation",
+      "source": "./content-creation",
+      "description": "Skills for planning, designing and improving videos, posts and brand visuals."
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "name": "humanizing-your-ai",
+  "description": "Skills that make AI writing and replies sound natural and personal.",
+  "author": {
+    "name": "Odaiclet Piccinini",
+    "url": "https://github.com/odaiclet"
+  },
+  "repository": "https://github.com/odaiclet/skills",
+  "license": "MIT"
+}

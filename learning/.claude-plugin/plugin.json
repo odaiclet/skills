@@ -1,0 +1,10 @@
+{
+  "name": "learning",
+  "description": "Skills for understanding and remembering any topic.",
+  "author": {
+    "name": "Odaiclet Piccinini",
+    "url": "https://github.com/odaiclet"
+  },
+  "repository": "https://github.com/odaiclet/skills",
+  "license": "MIT"
+}
