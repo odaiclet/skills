@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stories and Highlights</title>
+<style>
+/* Add downloaded fonts here, for example:
+@font-face { font-family: Title; src: url(fonts/title.ttf); } */
+* { box-sizing: border-box; margin: 0; }
+body { background: #fbf6ee; color: #33272a; font-family: system-ui, sans-serif; }
+#all { display: flex; flex-wrap: wrap; gap: 24px; padding: 32px; }
+.slot { width: 270px; }
+.frame { width: 270px; height: 480px; border-radius: 20px; overflow: hidden; }
+.frame .card { transform: scale(.25); transform-origin: 0 0; }
+.slot.cover .frame { height: 270px; border-radius: 50%; }
+.slot.cover .card { margin-top: -105px; }
+.slot p { margin-top: 8px; text-align: center; font-size: 15px; }
+.card { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: var(--bg); color: var(--ink); font-family: var(--title); text-align: center; }
+.card > div { position: absolute; left: 70px; right: 70px; }
+.top { top: 260px; font-size: 104px; font-weight: 700; line-height: 1.05; }
+.strip { display: inline-block; max-width: 100%; padding: 14px 34px 20px; color: var(--stripInk); transform: rotate(-3deg); }
+.strip + br + .strip { margin-top: 14px; transform: rotate(2deg); }
+.object { display: grid; grid-template-rows: 100%; place-items: center; font-size: 330px; line-height: 1; }
+.object img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.object > * { transform: rotate(-6deg); filter: drop-shadow(7px 0 var(--outline)) drop-shadow(-7px 0 var(--outline)) drop-shadow(0 7px var(--outline)) drop-shadow(0 -7px var(--outline)); }
+.cover .object { inset: 560px 140px; font-size: 520px; }
+.poll .object { top: 620px; height: 420px; }
+.say { top: 1070px; height: 260px; display: grid; align-content: center; font-size: 68px; font-weight: 700; line-height: 1.12; }
+.second { margin-top: 14px; font-family: var(--small); font-size: .78em; font-weight: 400; line-height: 1.15; }
+.list { top: 640px; height: 690px; display: grid; align-content: center; gap: 24px; text-align: left; }
+.item { display: flex; align-items: center; gap: 30px; padding: 24px 34px; border-radius: 36px; background: #fffaf2; color: #33272a; font-size: 50px; font-weight: 700; line-height: 1.12; }
+.item i { flex: none; display: grid; place-items: center; width: 84px; height: 84px; border-radius: 50%; background: var(--dot); font-style: normal; }
+.item .second { margin-top: 6px; }
+.sticker { top: 1370px; padding: 26px; border-radius: 34px; background: #fff; color: #222; font: 600 44px system-ui, sans-serif; }
+.sticker span { display: block; padding: 20px; border-radius: 20px; background: #eef0f3; }
+.sticker span + span { margin-top: 16px; }
+.link .sticker { left: 50%; right: auto; transform: translateX(-50%); color: #1477f8; white-space: nowrap; }
+</style>
+<div id="all"></div>
+<script>
+// Edit these settings.
+const brand = {
+  background: '#5a3a28',      // the main color of covers and polls
+  ink: '#f3e0b5',             // text on that background
+  outline: '#fff8ec',         // border around the objects
+  strips: ['#f7e7a1', '#f4b8cc'],
+  stripInk: '#33272a',
+  titleFont: '"Trebuchet MS", sans-serif',
+  smallFont: 'Georgia, serif',
+};
+
+// Card types: cover, poll and link. Any card can set its own background and ink.
+// object: an emoji, or a transparent picture such as 'objects/cup.png'.
+// Second-language lines (questionSecond, second) are optional.
+const cards = [
+  { type: 'cover', name: 'HELLO cover', object: '👋' },
+  { type: 'poll', name: 'hello 1', title: ['Hi!', "I'm Ana"], object: '👋',
+    question: 'Hot or iced?', questionSecond: '¿Caliente o frío?', options: ['Hot', 'Iced'] },
+  { type: 'link', name: 'hello 2', title: ['Our menu', 'is online'], background: '#f6e9d9', ink: '#33272a',
+    items: [{ text: 'Coffee', second: 'café' }, { text: 'Breakfast', second: 'desayuno' }, { text: 'Cakes to order', second: 'tortas por encargo' }],
+    sticker: 'see the menu' },
+];
+
+const add = (parent, tag, className, text) => {
+  const el = document.createElement(tag);
+  if (className) el.className = className;
+  if (text) el.textContent = text;
+  parent.append(el);
+  return el;
+};
+
+const draw = (parent, card, example) => {
+  const el = add(parent, 'div', 'card ' + card.type);
+  const vars = { bg: card.background || brand.background, ink: card.ink || brand.ink, outline: brand.outline,
+    stripInk: brand.stripInk, title: brand.titleFont, small: brand.smallFont };
+  Object.entries(vars).forEach(([key, value]) => el.style.setProperty('--' + key, value));
+  if (card.title) {
+    const top = add(el, 'div', 'top');
+    card.title.forEach((line, i) => {
+      if (i) add(top, 'br');
+      add(top, 'span', 'strip', line).style.background = brand.strips[i % brand.strips.length];
+    });
+  }
+  if (card.object) {
+    const box = add(el, 'div', 'object');
+    if (/\.(png|webp|svg|jpe?g)$/i.test(card.object)) Object.assign(add(box, 'img'), { src: card.object, alt: '' });
+    else add(box, 'span', '', card.object);
+  }
+  if (card.question) {
+    const say = add(el, 'div', 'say', card.question);
+    if (card.questionSecond) add(say, 'div', 'second', card.questionSecond);
+  }
+  if (card.items) {
+    const list = add(el, 'div', 'list');
+    card.items.forEach((item, i) => {
+      const row = add(list, 'div', 'item');
+      row.style.setProperty('--dot', brand.strips[i % brand.strips.length]);
+      add(row, 'i', '', String(i + 1));
+      const words = add(row, 'div', '', item.text);
+      if (item.second) add(words, 'div', 'second', item.second);
+    });
+  }
+  // Example stickers appear only in the overview. The real ones are added in Instagram.
+  if (example && card.options) {
+    const box = add(el, 'div', 'sticker');
+    card.options.forEach(option => add(box, 'span', '', option));
+  }
+  if (example && card.sticker) add(el, 'div', 'sticker', '🔗 ' + card.sticker);
+  return el;
+};
+
+// Text is too long when it leaves its area. A few pixels are fine: tall letters stick out a little.
+const tooLong = el => {
+  const top = el.querySelector('.top');
+  const next = el.querySelector('.object, .list');
+  return Boolean(top && next && top.offsetTop + top.offsetHeight > next.offsetTop) ||
+    [...el.querySelectorAll('.say, .list')].some(box => box.scrollWidth > box.clientWidth + 1 || box.scrollHeight > box.clientHeight + 24);
+};
+
+const show = () => {
+  const all = document.getElementById('all');
+  const one = cards[Number(location.hash.slice(1)) - 1];
+  all.replaceChildren();
+  all.style.padding = one ? 0 : '';
+  if (one) return draw(all, one, false);
+  cards.forEach((card, i) => {
+    const slot = add(all, 'div', 'slot ' + card.type);
+    const el = draw(add(slot, 'div', 'frame'), card, true);
+    add(slot, 'p', '', `${i + 1} · ${card.name}${tooLong(el) ? ' ⚠️ text too long' : ''}`);
+  });
+};
+addEventListener('hashchange', show);
+document.fonts.ready.then(show);
+</script>
+</html>

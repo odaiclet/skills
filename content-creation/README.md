@@ -9,9 +9,10 @@ Skills for planning, designing and improving videos, posts and brand visuals.
 | [instagram-audit](skills/instagram-audit/SKILL.md) | A one-page report on your own Instagram account, with three changes to make next |
 | [instagram-inspiration](skills/instagram-inspiration/SKILL.md) | Breakout reels from accounts you admire, turned into three ideas for your own series |
 | [reel-ideator](skills/reel-ideator/SKILL.md) | A kit you can film from: hook, timed script, subtitles, cover, caption and comment reply |
+| [stories-and-highlights](skills/stories-and-highlights/SKILL.md) | Highlight covers, stories with polls and links, and a plan for posting them |
 | [youtube-video-pipeline](skills/youtube-video-pipeline/SKILL.md) | A narrated video, from idea to thumbnail, with your approval at each costly step |
 
-The two Instagram skills need the Claude in Chrome extension, or screenshots if you don't use it. Instagram's terms restrict automated collection, so read the note at the top of each one first.
+instagram-audit and instagram-inspiration need the Claude in Chrome extension, or screenshots if you don't use it. Instagram's terms restrict automated collection, so read the note at the top of each one first.
 
 ## Install
 
