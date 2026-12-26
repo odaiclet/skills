@@ -35,6 +35,11 @@
       "name": "for-students",
       "source": "./for-students",
       "description": "Skills for studying, assignments and exam preparation."
+    },
+    {
+      "name": "artifacts",
+      "source": "./artifacts",
+      "description": "Skills for making excellent artifacts: pages, documents, visuals and small apps."
     }
   ]
 }

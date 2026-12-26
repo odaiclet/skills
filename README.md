@@ -14,7 +14,7 @@ Short, practical skills for Claude, Codex and other AI assistants that support [
 | [Learning](learning/) | Understanding and remembering any topic. | 4 |
 | [For students](for-students/) | Studying, assignments and exam preparation. | 1 |
 | [AI agent creation](ai-agent-creation/) | Designing, building and testing AI agents. | Coming soon |
-| [Artifacts](artifacts/) | Making excellent artifacts: pages, documents, visuals and small apps. | Coming soon |
+| [Artifacts](artifacts/) | Making excellent artifacts: pages, documents, visuals and small apps. | 5 |
 
 ## Install
 
