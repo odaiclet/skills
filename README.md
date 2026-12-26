@@ -11,8 +11,8 @@ Short, practical skills for Claude, Codex and other AI assistants that support [
 | [Productivity](productivity/) | Planning your week, starting stuck projects, preparing for meetings and making decisions. | 5 |
 | [Marketing](marketing/) | Positioning, offers, campaigns and copy. | Coming soon |
 | [Humanizing your AI](humanizing-your-ai/) | Making AI writing and replies sound natural and personal. | 1 |
-| [Learning](learning/) | Understanding and remembering any topic. | Coming soon |
-| [For students](for-students/) | Studying, assignments and exam preparation. | Coming soon |
+| [Learning](learning/) | Understanding and remembering any topic. | 4 |
+| [For students](for-students/) | Studying, assignments and exam preparation. | 1 |
 | [AI agent creation](ai-agent-creation/) | Designing, building and testing AI agents. | Coming soon |
 | [Artifacts](artifacts/) | Making excellent artifacts: pages, documents, visuals and small apps. | Coming soon |
 

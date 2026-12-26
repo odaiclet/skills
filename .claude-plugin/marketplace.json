@@ -25,6 +25,16 @@
       "name": "humanizing-your-ai",
       "source": "./humanizing-your-ai",
       "description": "Skills that make AI writing and replies sound natural and personal."
+    },
+    {
+      "name": "learning",
+      "source": "./learning",
+      "description": "Skills for understanding and remembering any topic."
+    },
+    {
+      "name": "for-students",
+      "source": "./for-students",
+      "description": "Skills for studying, assignments and exam preparation."
     }
   ]
 }

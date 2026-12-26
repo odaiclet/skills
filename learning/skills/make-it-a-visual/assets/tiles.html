@@ -1,0 +1,66 @@
+<!-- Question tiles and quiz. Copy the three parts into the page, then change the words and colors. -->
+<style>
+/* The page sets these once, with dark values too: --hero --heroink --panel --ink */
+/* Question tiles: set --c (tile color) and --on (its text color) on each tile */
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px}
+.tile{display:grid;padding:0;border:0;background:none;font:inherit;text-align:left;cursor:pointer;perspective:1100px;min-height:172px;border-radius:22px}
+.tile>span{grid-area:1/1;display:flex;flex-direction:column;justify-content:space-between;gap:14px;padding:22px;border-radius:22px;backface-visibility:hidden;transition:transform .5s cubic-bezier(.3,1.3,.5,1),visibility 0s .2s}
+.tile .q{background:var(--c);color:var(--on,#fff);font-size:1.35rem;font-weight:700;line-height:1.2}
+.tile .a{background:var(--panel);color:var(--ink);box-shadow:inset 0 0 0 4px var(--c);transform:rotateY(180deg);visibility:hidden;justify-content:center;gap:4px}
+.tile .a b{font-size:1.15rem}
+.tile small{font-size:1rem;font-weight:500}
+.tile:hover .q{transform:translateY(-5px) rotate(-1deg)}
+.tile[aria-expanded=true] .q{transform:rotateY(-180deg);visibility:hidden}
+.tile[aria-expanded=true] .a{transform:none;visibility:visible}
+/* Quiz: tap an answer */
+.quiz{background:var(--hero);color:var(--heroink);border-radius:28px;padding:28px}
+.quiz .choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;margin:18px 0 0}
+.quiz .choices button{font:inherit;font-weight:650;text-align:left;min-height:64px;padding:14px 18px;border:0;border-radius:16px;background:var(--panel);color:var(--ink);cursor:pointer;box-shadow:0 5px 0 rgb(0 0 0/.28);transition:transform .1s,box-shadow .1s}
+.quiz .choices button:hover{transform:translateY(-2px);box-shadow:0 7px 0 rgb(0 0 0/.28)}
+.quiz .choices button:active{transform:translateY(5px);box-shadow:none}
+.quiz .choices .right{background:#c9f2d3;color:#0b3d1c}
+.quiz .choices .wrong{background:#ffd9d6;color:#5c1410}
+.quiz .why{margin:18px 0 0}
+.tile:focus-visible,.quiz button:focus-visible{outline:4px solid var(--ink);outline-offset:3px;box-shadow:0 0 0 3px var(--panel)}
+@media(max-width:600px){.tile{min-height:124px}}
+@media(prefers-reduced-motion:reduce){.tile>span,.quiz button{transition:none!important}}
+</style>
+
+<section>
+  <h2>Words to know</h2>
+  <p>Guess first, then tap a question to flip it.</p>
+  <div class="tiles">
+    <button class="tile" type="button" aria-expanded="false" style="--c:#1c5fa5;--on:#fff">
+      <span class="q">What is a crater?<small>Tap to flip</small></span>
+      <span class="a"><b>Crater</b>A bowl-shaped hole left when a space rock hits the ground.</span>
+    </button>
+    <!-- one tile per word -->
+  </div>
+</section>
+
+<section class="quiz">
+  <h2>Check yourself</h2>
+  <p>Why does the Moon have more craters than Earth?</p>
+  <div class="choices">
+    <button type="button">It gets hit more often</button>
+    <button type="button" data-right>Nothing wears its craters away</button>
+    <button type="button">Its ground is softer</button>
+  </div>
+  <div aria-live="polite"><p class="why" hidden>Earth's wind, water and moving ground erase old craters. The Moon has none of these.</p></div>
+</section>
+
+<script>
+document.querySelectorAll('.tile').forEach(t=>t.addEventListener('click',()=>{
+  t.setAttribute('aria-expanded',t.getAttribute('aria-expanded')!=='true');
+}));
+document.querySelectorAll('.quiz').forEach(q=>q.querySelectorAll('.choices button').forEach(b=>{
+  const label=b.dataset.label=b.textContent;
+  b.addEventListener('click',()=>{
+    const ok=b.hasAttribute('data-right');
+    if(ok)q.querySelectorAll('.wrong').forEach(w=>{w.className='';w.textContent=w.dataset.label});
+    b.className=ok?'right':'wrong';
+    b.textContent=(ok?'✓ Yes: ':'✗ Look again: ')+label;
+    q.querySelector('.why').hidden=!ok;
+  });
+}));
+</script>
