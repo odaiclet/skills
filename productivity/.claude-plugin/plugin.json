@@ -1,0 +1,10 @@
+{
+  "name": "productivity",
+  "description": "Skills for planning your week, starting stuck projects, preparing for meetings and making decisions.",
+  "author": {
+    "name": "Odaiclet Piccinini",
+    "url": "https://github.com/odaiclet"
+  },
+  "repository": "https://github.com/odaiclet/skills",
+  "license": "MIT"
+}
