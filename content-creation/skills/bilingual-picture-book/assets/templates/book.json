@@ -1,0 +1,36 @@
+{
+  "slug": "my-book",
+  "author": "Author Name",
+  "trim": [8.5, 8.5],
+  "paper": "premium-color",
+  "art": "art/print",
+  "output": "output",
+  "text_size": 20,
+  "stories": {
+    "es": "story-es.md",
+    "en": "story-en.md"
+  },
+  "editions": {
+    "es": ["es"],
+    "en": ["en"]
+  },
+  "cover": {
+    "image": "cover",
+    "title_box": [0.06, 0.06, 0.94, 0.36],
+    "back_box": [0.12, 0.1, 0.88, 0.7]
+  },
+  "scenes": [
+    {"image": "scene-01", "box": [0.545, 0.08, 0.955, 0.42]},
+    {"image": "scene-02", "box": [0.545, 0.08, 0.955, 0.42]},
+    {"image": "scene-03", "box": [0.545, 0.08, 0.955, 0.42]},
+    {"image": "scene-04", "box": [0.545, 0.08, 0.955, 0.42]},
+    {"image": "scene-05", "box": [0.545, 0.08, 0.955, 0.42]},
+    {"image": "scene-06", "box": [0.545, 0.08, 0.955, 0.42]},
+    {"image": "scene-07", "box": [0.545, 0.08, 0.955, 0.42]},
+    {"image": "scene-08", "box": [0.545, 0.08, 0.955, 0.42]},
+    {"image": "scene-09", "box": [0.545, 0.08, 0.955, 0.42]},
+    {"image": "scene-10", "box": [0.545, 0.08, 0.955, 0.42]},
+    {"image": "scene-11", "box": [0.545, 0.08, 0.955, 0.42]},
+    {"image": "scene-12", "box": [0.545, 0.08, 0.955, 0.42]}
+  ]
+}

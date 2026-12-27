@@ -1,10 +1,11 @@
 # Content creation
 
-Skills for planning, designing and improving videos, posts and brand visuals.
+Skills for planning, designing and improving videos, posts, picture books and brand visuals.
 ## Skills
 
 | Skill | What you get |
 |---|---|
+| [bilingual-picture-book](skills/bilingual-picture-book/SKILL.md) | An illustrated children's book in Spanish and English, made with Codex, with PDFs ready for Amazon KDP |
 | [brand-style-guide-builder](skills/brand-style-guide-builder/SKILL.md) | A style guide with exact fonts, colors and layouts, made by picking from pictures |
 | [instagram-audit](skills/instagram-audit/SKILL.md) | A one-page report on your own Instagram account, with three changes to make next |
 | [instagram-inspiration](skills/instagram-inspiration/SKILL.md) | Breakout reels from accounts you admire, turned into three ideas for your own series |
@@ -13,6 +14,8 @@ Skills for planning, designing and improving videos, posts and brand visuals.
 | [youtube-video-pipeline](skills/youtube-video-pipeline/SKILL.md) | A narrated video, from idea to thumbnail, with your approval at each costly step |
 
 instagram-audit and instagram-inspiration need the Claude in Chrome extension, or screenshots if you don't use it. Instagram's terms restrict automated collection, so read the note at the top of each one first.
+
+bilingual-picture-book uses Codex to make the pictures, and Python to build the PDFs.
 
 ## Install
 

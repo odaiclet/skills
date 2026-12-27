@@ -1,0 +1,4 @@
+interface:
+  display_name: "Bilingual Picture Book"
+  short_description: "Make a children's book in Spanish and English"
+  default_prompt: "Use $bilingual-picture-book to help me make a children's book in Spanish and English."
