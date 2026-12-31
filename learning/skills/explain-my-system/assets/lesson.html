@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<!--
+  Example lesson for the explain-my-system skill: "Your SSH tunnel and a VPN".
+  To make a new lesson, keep the page parts and the look, and replace:
+    T      the words, in each language (one entry per step, same order in every language)
+    SHOW   what each step shows in the picture (which groups are on, good or bad states)
+    drawScene()  the picture: blk() draws a 3D block, pill() a label, laptop() a laptop
+    STATS (inside show())  the four numbers or states at the top of the picture
+  Every group a step turns on or off needs an id and class "g" in drawScene().
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VPN for the SSH tunnel</title>
+<meta name="claude:search" content="A step-by-step interactive lesson, in English or Spanish, on putting a server's SSH access and port-forwarding tunnel behind a VPN. Each step animates an isometric diagram of a laptop, the internet, scanning bots, a firewall and a server, with a side panel that explains the step. It compares a hosted VPN, a self-run WireGuard server and an IP allow-list, and ends with a recap of the changes.">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f4efe6,#181714);--panel:light-dark(#fbf8f2,#22201c);--ink:light-dark(#1d1b18,#ece6da);--soft:light-dark(#6b6458,#a59d8f);
+--line:light-dark(#2a2722,#d8d0c2);--grid:light-dark(#e6dfd2,#25231e);
+--green:light-dark(#cfe8b0,#3f5a2a);--purple:light-dark(#e8e1f6,#352d4a);--purpleInk:light-dark(#5a3fa0,#c9b6f5);
+--red:light-dark(#d9452f,#ff7a63);--redSoft:light-dark(#fbe3dc,#43231d);--ok:light-dark(#3f8a3a,#86d07c);
+--vpn:light-dark(#7b5cd6,#a891ef);--ssh:light-dark(#e07a2c,#f2a062);
+--cream1:light-dark(#fbf7ef,#3a362f);--cream2:light-dark(#e9e1d2,#2e2b25);--cream3:light-dark(#ddd3c1,#26231e);
+--blue1:light-dark(#cfe0f8,#3b5277);--blue2:light-dark(#a9c6ee,#2f4362);--blue3:light-dark(#8fb2e3,#273852);
+--org1:light-dark(#fcd7a6,#7a5226);--org2:light-dark(#f4b26a,#664420);--org3:light-dark(#e99a4b,#56391b);
+--red1:light-dark(#fbd0c6,#6e3328);--red2:light-dark(#f2a99a,#5b2a21);--red3:light-dark(#e88d7b,#4b231c);
+--grn1:light-dark(#dcefc6,#3f5a2a);--grn2:light-dark(#bfe0a0,#344b23);--grn3:light-dark(#a8d386,#2b3e1d);
+--hi:light-dark(rgba(255,255,255,.85),rgba(255,255,255,.08));--drop:light-dark(rgba(60,40,10,.35),rgba(0,0,0,.7));--well:light-dark(rgba(120,95,50,.14),rgba(0,0,0,.25));--shade:light-dark(rgba(60,45,20,.16),rgba(0,0,0,.4));
+--pur1:light-dark(#e6dcfb,#4a3d6e);--pur2:light-dark(#cdbcf4,#3e335c);--pur3:light-dark(#b9a4ee,#33294c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 "JetBrains Mono","Cascadia Mono",ui-monospace,Menlo,Consolas,monospace;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--vpn);outline-offset:2px}
+.wrap{max-width:1360px;margin:0 auto;padding:18px max(16px,3vw) 32px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:16px}
+@media(max-width:1000px){.grid{grid-template-columns:minmax(0,1fr)}}
+.main{border:1.5px solid var(--line);border-radius:18px;background:var(--panel);padding:18px;box-shadow:0 3px 0 var(--line),0 24px 48px -28px var(--drop)}
+.crumb{font-size:13px}
+.head{display:flex;flex-wrap:wrap;gap:10px 20px;justify-content:space-between;align-items:flex-start}
+h1{font-size:clamp(26px,3.2vw,36px);line-height:1.1;margin:6px 0 6px;font-weight:800}
+.lead{color:var(--soft);margin:0 0 14px;font-size:14px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.chip{border:1.5px solid var(--line);border-radius:999px;padding:2px 12px;font-size:13px;box-shadow:0 2px 0 var(--line)}
+.chip.a{background:light-dark(#fbe7c6,#4a3a1c)}.chip.b{background:var(--green)}.chip.c{background:var(--purple)}
+.stage{border:1.5px solid var(--line);border-radius:14px;padding:12px;background-color:var(--bg);background-image:linear-gradient(30deg,var(--grid) 1px,transparent 1px),linear-gradient(150deg,var(--grid) 1px,transparent 1px);background-size:30px 17.32px;box-shadow:inset 0 2px 0 var(--hi),inset 0 -4px 0 var(--grid),inset 0 0 60px -10px var(--well)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:flex-start}
+.stats{display:flex;flex-wrap:wrap;gap:8px}
+@media(max-width:600px){.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%}.stat{min-width:0;padding:6px 10px}.stat b{font-size:13px}.bar{flex-direction:column;align-items:stretch}}
+.stat{border:1.5px solid var(--line);border-radius:12px;padding:6px 14px;background:linear-gradient(var(--panel),var(--bg));min-width:150px;box-shadow:0 3px 0 var(--line),inset 0 1.5px 0 var(--hi)}
+.stat small::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;vertical-align:0;background:var(--soft);box-shadow:0 0 0 2px var(--panel),0 0 0 3.5px var(--line)}
+.stat.bad small::before{background:var(--red)}.stat.good small::before{background:var(--ok)}
+.stat small{display:block;color:var(--soft);font-size:12px}
+.stat b{display:block;font-size:14px}
+.stat.bad b{color:var(--red)}.stat.good b{color:var(--ok)}
+.ctrl{display:flex;gap:8px}
+.ctrl button{border:1.5px solid var(--line);border-radius:10px;background:linear-gradient(var(--panel),var(--bg));min-height:40px;padding:4px 12px;box-shadow:0 3px 0 var(--line),inset 0 1.5px 0 var(--hi);transition:transform .08s,box-shadow .08s}
+svg{display:block;width:100%;height:auto}
+svg text{font-family:"JetBrains Mono","Cascadia Mono",ui-monospace,Menlo,Consolas,monospace;fill:var(--ink)}
+.g{transition:opacity .45s}
+.off{opacity:0;pointer-events:none}
+.dim{opacity:.15}
+.flow{stroke-dasharray:7 9;animation:run 1.1s linear infinite}
+.flowSlow{stroke-dasharray:3 8;animation:run 2.2s linear infinite}
+@keyframes run{to{stroke-dashoffset:-32}}
+.ping{animation:ping 1.6s ease-out infinite}
+@keyframes ping{0%{opacity:1}100%{opacity:.2}}
+.paused .flow,.paused .flowSlow,.paused .ping{animation-play-state:paused}
+@media(prefers-reduced-motion:reduce){.nav button,.ctrl button,.track span{transition:none}.flow,.flowSlow,.ping{animation:none}.g{transition:none}}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12px;color:var(--soft);margin-top:6px}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px;border:1.5px solid var(--c);background:var(--c)}
+.side{display:flex;flex-direction:column;gap:16px}
+.card{border:1.5px solid var(--line);border-radius:18px;background:var(--panel);padding:18px;box-shadow:0 3px 0 var(--line),0 24px 48px -28px var(--drop)}
+.top{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:600}
+.tag{border:1.5px solid currentColor;border-radius:999px;padding:1px 10px;font-size:12px;font-weight:800}
+.tag.problem{color:var(--red);background:var(--redSoft)}.tag.idea{color:var(--purpleInk);background:var(--purple)}.tag.fix{color:var(--ok);background:light-dark(#e7f3da,#24321a)}.tag.choice{color:var(--ssh);background:light-dark(#fdebd9,#40291a)}
+h2{font-size:20px;line-height:1.3;margin:14px 0 10px}
+.body p{margin:0 0 10px;font-size:16px}
+code{background:var(--bg);border:1px solid var(--grid);border-radius:6px;padding:1px 6px;font-size:13px;overflow-wrap:anywhere}
+.key{border-radius:12px;padding:12px 14px;margin-top:12px;font-size:15px;border:1.5px solid;box-shadow:0 3px 0 currentColor;color:var(--ink)}
+.key.k{box-shadow:0 3px 0 light-dark(#cbbfe8,#5a4c7c),inset 0 1.5px 0 var(--hi)}.key.w{box-shadow:0 3px 0 light-dark(#f0b9ab,#6e3328),inset 0 1.5px 0 var(--hi)}
+.key.k{background:var(--purple);border-color:light-dark(#cbbfe8,#5a4c7c)}
+.key.w{background:var(--redSoft);border-color:light-dark(#f0b9ab,#6e3328)}
+.key small{display:block;font-weight:800;font-size:12px;margin-bottom:4px}
+.key.k small{color:var(--purpleInk)}.key.w small{color:var(--red)}
+.opts{display:grid;gap:8px;margin-top:4px}
+.opt{border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;font-size:13px;background:var(--bg)}
+.opt b{display:block;font-size:14px}
+.opt.pick{border-color:var(--ok);box-shadow:0 0 0 2px light-dark(#cfe8b0,#2e4520) inset}
+.nav{display:flex;gap:10px;margin-top:18px}
+.nav button{min-height:46px;border-radius:12px;border:1.5px solid var(--line);background:linear-gradient(var(--panel),var(--bg));padding:8px 14px;box-shadow:0 3px 0 var(--line),inset 0 1.5px 0 var(--hi);transition:transform .08s,box-shadow .08s}
+.nav .next{flex:1;background:var(--green);font-weight:600;text-align:left;display:flex;justify-content:space-between;align-items:center;background:linear-gradient(light-dark(#dcf0c4,#4a6a32),var(--green));box-shadow:0 4px 0 var(--line),inset 0 1.5px 0 var(--hi)}
+.nav button:not(:disabled):active,.ctrl button:active{transform:translateY(3px);box-shadow:0 0 0 var(--line),inset 0 1.5px 0 var(--hi)}
+.nav button:disabled{opacity:.45;cursor:default;box-shadow:0 1px 0 var(--line)}
+.hint{color:var(--soft);font-size:12px;margin-top:8px;text-align:center}
+.learn ul{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:7px;font-size:13px}
+.learn li{display:flex;gap:10px}
+.learn li::before{content:"";flex:none;width:15px;height:15px;margin-top:3px;border:1.5px solid var(--line);border-radius:4px}
+.learn li.done::before{background:var(--green)}
+.steps{border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:14px}
+.steps .top{margin-bottom:8px}
+.track{position:relative;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:4px}
+.track button{flex:1 0 88px;scroll-snap-align:start;background:none;border:0;padding:4px 2px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;color:var(--soft);min-height:44px;position:relative}
+.track button::after{content:"";position:absolute;top:19px;left:calc(50% + 17px);right:calc(-50% + 17px);border-top:1.5px solid var(--grid)}
+.track button:last-child::after{display:none}
+.track span{width:30px;height:30px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;background:linear-gradient(var(--panel),var(--bg));font-weight:600;color:var(--ink);box-shadow:0 3px 0 var(--line),inset 0 1.5px 0 var(--hi);transition:transform .15s}
+.track button.on span{transform:translateY(-2px)}
+.steps{background:linear-gradient(var(--panel),var(--bg))}
+.track button.on{color:var(--ink);font-weight:600}
+.track button.on span{background:var(--green);box-shadow:0 0 0 3px light-dark(#e7f3da,#24321a)}
+.track button.seen span{background:light-dark(#efe9dc,#2c2a24)}
+.lang{display:inline-flex;border:1.5px solid var(--line);border-radius:999px;overflow:hidden;box-shadow:0 2px 0 var(--line)}
+.lang button{border:0;background:var(--panel);padding:2px 12px;min-height:28px;font-size:13px;font-weight:600}
+.lang button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="grid">
+  <section class="main">
+    <div class="head">
+      <div>
+        <div class="crumb" data-t="crumb"></div>
+        <h1 data-t="h1"></h1>
+        <p class="lead" data-t="lead"></p>
+      </div>
+      <div class="chips">
+        <span class="chip a">7 min</span><span class="chip b" data-t="level"></span><span class="chip c" data-t="nsteps"></span>
+        <div class="lang" role="group" aria-label="Language / Idioma">
+          <button type="button" data-lang="en" aria-pressed="true">EN</button><button type="button" data-lang="es" aria-pressed="false">ES</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="stage" id="stage">
+      <div class="bar">
+        <div class="stats" id="stats"></div>
+        <div class="ctrl"><button id="replay" type="button" data-t="replay"></button><button id="pause" type="button"></button></div>
+      </div>
+      <svg viewBox="0 0 860 470" role="img" id="svg" aria-label=""></svg>
+      <div class="legend">
+        <span style="--c:var(--ssh)" data-t="lgSsh"></span>
+        <span style="--c:var(--vpn)">VPN</span>
+        <span style="--c:var(--red)" data-t="lgBots"></span>
+        <span style="--c:var(--ok)" data-t="lgSpare"></span>
+      </div>
+    </div>
+
+    <section class="steps">
+      <div class="top"><span data-t="inLesson"></span><span id="count2"></span></div>
+      <div class="track" id="track"></div>
+    </section>
+  </section>
+
+  <aside class="side">
+    <div class="card">
+      <div class="top"><span id="count"></span><span class="tag" id="tag"></span></div>
+      <h2 id="title"></h2>
+      <div class="body" id="body"></div>
+      <div class="nav">
+        <button id="back" type="button" data-t="back"></button>
+        <button id="next" class="next" type="button"><span id="nextLabel"></span><span aria-hidden="true">→</span></button>
+      </div>
+      <div class="hint" data-t="hint"></div>
+    </div>
+    <div class="card learn">
+      <div class="top"><span data-t="learnT"></span></div>
+      <ul id="learn"></ul>
+    </div>
+  </aside>
+</div>
+</div>
+
+<script>
+{
+// ---- drawing helpers: isometric blocks and pill labels ----
+const blk = (cx, cy, w, h, c) => {
+  const t = `${cx},${cy - w / 2} ${cx + w},${cy} ${cx},${cy + w / 2} ${cx - w},${cy}`;
+  const l = `${cx - w},${cy} ${cx},${cy + w / 2} ${cx},${cy + w / 2 + h} ${cx - w},${cy + h}`;
+  const r = `${cx + w},${cy} ${cx},${cy + w / 2} ${cx},${cy + w / 2 + h} ${cx + w},${cy + h}`;
+  const by = cy + h, sh = `${cx - w + 10},${by + 6} ${cx + 10},${by + w / 2 + 6} ${cx + w + 16},${by + 6} ${cx + 6},${by - w / 2 + 6}`;
+  const edge = `${cx - w + 3},${cy + 1.5} ${cx},${cy + w / 2 - 1} ${cx + w - 3},${cy + 1.5}`;
+  return `<polygon points="${sh}" fill="var(--shade)"/><g stroke="var(--line)" stroke-width="1.8" stroke-linejoin="round">
+    <polygon points="${l}" fill="url(#gl-${c})"/><polygon points="${r}" fill="url(#gr-${c})"/><polygon points="${t}" fill="var(--${c}1)"/></g>
+    <polyline points="${edge}" fill="none" stroke="var(--hi)" stroke-width="1.4" stroke-linejoin="round"/>`;
+};
+const pill = (x, y, text, o = {}) => {
+  const w = text.length * 7.4 + 26;
+  return `<g><rect x="${x - w / 2}" y="${y - 10}" width="${w}" height="26" rx="13" fill="${o.stroke || "var(--line)"}"/><rect x="${x - w / 2}" y="${y - 13}" width="${w}" height="26" rx="13" fill="${o.fill || "var(--panel)"}" stroke="${o.stroke || "var(--line)"}" stroke-width="1.8"/>
+    <text x="${x}" y="${y + 4}" text-anchor="middle" font-size="12" ${o.color ? `style="fill:${o.color}"` : ""}>${text}</text></g>`;
+};
+const laptop = (cx, cy, screen) => `<g stroke="var(--line)" stroke-width="1.8" stroke-linejoin="round">
+  <polygon points="${cx - 34},${cy + 4} ${cx + 6},${cy + 24} ${cx + 40},${cy + 6} ${cx},${cy - 14}" fill="light-dark(#d8dde6,#4b5160)"/>
+  <polygon points="${cx - 34},${cy + 4} ${cx},${cy - 14} ${cx},${cy - 62} ${cx - 34},${cy - 44}" fill="light-dark(#3a4560,#141a28)"/>
+  <polygon points="${cx - 29},${cy - 2} ${cx - 5},${cy - 14} ${cx - 5},${cy - 54} ${cx - 29},${cy - 42}" fill="${screen}" stroke-width="1"/>
+  <polygon points="${cx - 29},${cy - 42} ${cx - 5},${cy - 54} ${cx - 5},${cy - 44} ${cx - 29},${cy - 22}" fill="var(--hi)" stroke="none" opacity=".55"/></g>`;
+const path = "M180 330 C 300 300, 520 300, 700 330";
+
+// ---- words, in English and Spanish ----
+const T = {
+ en: {crumb:"Server access / Lesson 1 of 1", h1:"Your SSH tunnel and a VPN",
+  lead:"Follow your connection to the server today, then see what a VPN closes off and what it costs.",
+  level:"Beginner", nsteps:"9 steps", replay:"↻ Replay", pause:"❚❚ Pause", play:"▶ Play",
+  lgSsh:"your SSH tunnel", lgBots:"bots trying to log in", lgSpare:"spare way in", inLesson:"In this lesson",
+  back:"← Back", next:"Next: ", again:"Start over", hint:"← → step · Space pause", learnT:"You'll learn",
+  step:(a,b)=>`Step ${a} / ${b}`, stepOf:(a,b)=>`Step ${a} of ${b}`, keyIdea:"Key idea", watch:"Watch out",
+  internet:"the internet", vpnNet:"private VPN network", fw:"firewall: VPN only", you:"you · your laptop",
+  lost:"lost laptop: removed", console:"DigitalOcean web console", botsTry:"bots: trying logins", botsNo:"bots: nothing answers",
+  stats:["Port 22 open to","whole internet","VPN only","Bots can try","yes, all day","no","Encryption","Your command","@public IP"],
+  learn:["What your SSH tunnel already protects","Why an open port 22 is still a risk","What a VPN adds, and what the firewall adds","How to cut off a lost laptop","How to avoid locking yourself out","Tailscale vs your own WireGuard vs an IP allow-list"],
+  steps:[
+ {short:"Today", tag:"Today", title:"How you reach the server now", ssh:"SSH · encrypted",
+  body:`<p>You run <code>ssh -L 4000:127.0.0.1:4000 admin@&lt;server address&gt;</code>. SSH carries the app from the server to <code>localhost:4000</code> on your laptop.</p><p>The app and its database listen only inside the server. The one way in is port 22: SSH.</p>`,
+  key:"The tunnel is already encrypted. A VPN doesn't make it more secret. It changes who can reach the door at all."},
+ {short:"Who knocks", tag:"Problem", title:"Port 22 is open to the whole internet", ssh:"SSH · encrypted",
+  body:`<p>Bots scan every public address all day and try SSH logins. Yours get turned away: passwords are off and only your key works.</p><p>But they can keep trying forever. And if SSH itself ever has a serious flaw, every one of them is already standing at the door.</p>`,
+  key:"Anyone on the internet can reach port 22. A good lock helps, but the door still faces the street."},
+ {short:"Add a VPN", tag:"Idea", title:"A private network just for your machines", ssh:"SSH inside the VPN",
+  body:`<p>A VPN puts your laptop and your servers on their own network, with private addresses like <code>100.x.y.z</code> or <code>10.x.y.z</code>.</p><p>Only devices you've added can join. Everything between them is encrypted again with WireGuard.</p>`,
+  key:"Think of it as a private hallway between your laptop and the server. Strangers on the street can't step into it."},
+ {short:"Close the door", tag:"Fix", title:"Firewall: SSH only from the VPN", ssh:"SSH inside the VPN",
+  body:`<p>Now the DigitalOcean firewall (and the server's own firewall) drops port 22 from the internet, and allows it only from VPN addresses.</p><p>To the bots, the server no longer answers on SSH at all. There's nothing left to guess against.</p>`,
+  key:"Most of the protection comes from this step. A VPN with port 22 still open to everyone adds very little."},
+ {short:"Your tunnel", tag:"Same habit", title:"Your command barely changes", ssh:"same tunnel · private address",
+  body:`<p>You turn the VPN on, then run the same tunnel to the server's private address:</p><p><code>ssh -L 4000:127.0.0.1:4000 admin@100.x.y.z</code></p><p>The app still opens at <code>localhost:4000</code>. Keep the <code>127.0.0.1</code> part so nothing else on your Wi-Fi can use your tunnel.</p>`,
+  key:"Two locks in a row: you need to be on the VPN, and you still need your SSH key."},
+ {short:"Lost laptop", tag:"Case", title:"If a laptop is lost or stolen", ssh:"SSH inside the VPN",
+  body:`<p>Remove that device from the VPN. It can no longer reach port 22, even with the SSH key on its disk.</p><p>Then remove its key from the server too. With a VPN, the first step takes one click and works at once.</p>`,
+  key:"A VPN gives you one switch per device. That makes cutting off a single machine fast."},
+ {short:"Spare key", tag:"Risk", title:"Don't lock yourself out", ssh:"SSH inside the VPN",
+  body:`<p>If the VPN breaks or your laptop dies, you still need a way in. DigitalOcean's web console reaches the server without SSH or the VPN.</p><p>Before closing port 22, test three things: the VPN tunnel works, the web console works, and a second device (your phone or a spare laptop) is on the VPN.</p>`,
+  key:"Close port 22 before testing the spare key and one bad setting locks you out of your own server."},
+ {short:"Options", tag:"Choice", title:"Three ways to do it", ssh:"SSH inside the VPN",
+  body:`<div class="opts">
+   <div class="opt pick"><b>Tailscale (recommended)</b>A hosted service that sets up WireGuard for you. An app on each device, sign in, done. Free for a small setup like this. It's one more company to trust.</div>
+   <div class="opt"><b>Your own WireGuard</b>No vendor. One of your servers is the hub. You manage the keys and the setup by hand, so more work for each new device.</div>
+   <div class="opt"><b>IP allow-list only</b>No VPN: the firewall lets in only your home or office IP. Simple, but you're locked out when your IP changes, or when you're traveling.</div></div>`,
+  key:"Pick the option you'll actually keep up. A simple VPN that's always on beats a perfect one that gets switched off."},
+ {short:"Recap", tag:"Recap", title:"What would change, in order", ssh:"SSH inside the VPN",
+  body:`<p>1. You choose the VPN, and OK a new vendor if needed.</p><p>2. Your laptop, a backup device and each server join it.</p><p>3. Test the tunnel over the VPN, and the web console.</p><p>4. With your OK on the live server: firewall allows port 22 from the VPN only.</p><p>5. Do the same for every other server.</p>`,
+  key:"Nothing about the app changes. Only the path you take to reach the server does."}]},
+ es: {crumb:"Acceso al servidor / Lección 1 de 1", h1:"Tu túnel SSH y una VPN",
+  lead:"Sigue tu conexión al servidor tal como es hoy, y luego mira qué cierra una VPN y qué cuesta.",
+  level:"Principiante", nsteps:"9 pasos", replay:"↻ Repetir", pause:"❚❚ Pausa", play:"▶ Seguir",
+  lgSsh:"tu túnel SSH", lgBots:"bots intentando entrar", lgSpare:"entrada de repuesto", inLesson:"En esta lección",
+  back:"← Atrás", next:"Siguiente: ", again:"Empezar de nuevo", hint:"← → paso · Espacio pausa", learnT:"Vas a aprender",
+  step:(a,b)=>`Paso ${a} / ${b}`, stepOf:(a,b)=>`Paso ${a} de ${b}`, keyIdea:"Idea clave", watch:"Cuidado",
+  internet:"internet", vpnNet:"red privada VPN", fw:"firewall: solo VPN", you:"tú · tu laptop",
+  lost:"laptop perdida: quitada", console:"consola web de DigitalOcean", botsTry:"bots: intentando entrar", botsNo:"bots: nadie responde",
+  stats:["Puerto 22 abierto a","todo internet","solo la VPN","Los bots pueden intentar","sí, todo el día","no","Cifrado","Tu comando","@IP pública"],
+  learn:["Qué protege ya tu túnel SSH","Por qué un puerto 22 abierto sigue siendo un riesgo","Qué agrega la VPN y qué agrega el firewall","Cómo bloquear una laptop perdida","Cómo no quedarte afuera","Tailscale, tu propio WireGuard o una lista de IPs"],
+  steps:[
+ {short:"Hoy", tag:"Hoy", title:"Cómo llegas al servidor ahora", ssh:"SSH · cifrado",
+  body:`<p>Ejecutas <code>ssh -L 4000:127.0.0.1:4000 admin@&lt;dirección del servidor&gt;</code>. SSH trae la app desde el servidor hasta <code>localhost:4000</code> en tu laptop.</p><p>La app y su base de datos solo escuchan dentro del servidor. La única entrada es el puerto 22: SSH.</p>`,
+  key:"El túnel ya está cifrado. Una VPN no lo hace más secreto. Lo que cambia es quién puede llegar a la puerta."},
+ {short:"Quién toca", tag:"Problema", title:"El puerto 22 está abierto a todo internet", ssh:"SSH · cifrado",
+  body:`<p>Hay bots que recorren todas las direcciones públicas, todo el día, probando entrar por SSH. A los tuyos los rechaza: las contraseñas están apagadas y solo funciona tu llave.</p><p>Pero pueden seguir intentando para siempre. Y si algún día SSH tiene una falla grave, todos ellos ya están parados frente a la puerta.</p>`,
+  key:"Cualquiera en internet puede llegar al puerto 22. Una buena cerradura ayuda, pero la puerta sigue dando a la calle."},
+ {short:"Agregar VPN", tag:"Idea", title:"Una red privada solo para tus equipos", ssh:"SSH dentro de la VPN",
+  body:`<p>Una VPN pone tu laptop y tus servidores en su propia red, con direcciones privadas como <code>100.x.y.z</code> o <code>10.x.y.z</code>.</p><p>Solo entran los dispositivos que tú agregas. Todo lo que viaja entre ellos se cifra otra vez con WireGuard.</p>`,
+  key:"Piénsalo como un pasillo privado entre tu laptop y el servidor. Los extraños de la calle no pueden entrar en él."},
+ {short:"Cerrar la puerta", tag:"Solución", title:"Firewall: SSH solo desde la VPN", ssh:"SSH dentro de la VPN",
+  body:`<p>Ahora el firewall de DigitalOcean (y el del propio servidor) bloquea el puerto 22 desde internet y solo lo permite desde direcciones de la VPN.</p><p>Para los bots, el servidor ya no responde por SSH. No les queda nada que adivinar.</p>`,
+  key:"La mayor parte de la protección viene de este paso. Una VPN con el puerto 22 todavía abierto a todos agrega muy poco."},
+ {short:"Tu túnel", tag:"Mismo hábito", title:"Tu comando casi no cambia", ssh:"mismo túnel · dirección privada",
+  body:`<p>Prendes la VPN y luego abres el mismo túnel, pero a la dirección privada del servidor:</p><p><code>ssh -L 4000:127.0.0.1:4000 admin@100.x.y.z</code></p><p>La app sigue abriendo en <code>localhost:4000</code>. Deja la parte <code>127.0.0.1</code> para que nadie más en tu Wi-Fi pueda usar tu túnel.</p>`,
+  key:"Dos cerraduras seguidas: tienes que estar en la VPN y además necesitas tu llave SSH."},
+ {short:"Laptop perdida", tag:"Caso", title:"Si pierdes o te roban una laptop", ssh:"SSH dentro de la VPN",
+  body:`<p>Quita ese dispositivo de la VPN. Ya no puede llegar al puerto 22, aunque tenga la llave SSH en el disco.</p><p>Después quita también su llave del servidor. Con una VPN, el primer paso es un clic y funciona al instante.</p>`,
+  key:"La VPN te da un interruptor por dispositivo. Así cortar una sola máquina es rápido."},
+ {short:"Llave de repuesto", tag:"Riesgo", title:"No te quedes afuera", ssh:"SSH dentro de la VPN",
+  body:`<p>Si la VPN falla o tu laptop se muere, igual necesitas una forma de entrar. La consola web de DigitalOcean llega al servidor sin SSH y sin la VPN.</p><p>Antes de cerrar el puerto 22, prueba tres cosas: que el túnel funcione por la VPN, que la consola web funcione, y que un segundo dispositivo (tu teléfono o otra laptop) esté en la VPN.</p>`,
+  key:"Si cierras el puerto 22 antes de probar la llave de repuesto, un solo ajuste mal hecho te deja fuera de tu propio servidor."},
+ {short:"Opciones", tag:"Elección", title:"Tres formas de hacerlo", ssh:"SSH dentro de la VPN",
+  body:`<div class="opts">
+   <div class="opt pick"><b>Tailscale (recomendado)</b>Un servicio que configura WireGuard por ti. Una app en cada dispositivo, inicias sesión y listo. Gratis para algo de este tamaño. Es una empresa más en la que confiar.</div>
+   <div class="opt"><b>Tu propio WireGuard</b>Sin proveedor. Uno de tus servidores hace de centro. Tú manejas las llaves y la configuración a mano, así que cada dispositivo nuevo da más trabajo.</div>
+   <div class="opt"><b>Solo una lista de IPs</b>Sin VPN: el firewall deja entrar solo la IP de tu casa u oficina. Es simple, pero te quedas afuera cuando cambia tu IP o cuando viajas.</div></div>`,
+  key:"Elige la opción que de verdad vas a mantener. Una VPN simple siempre prendida vale más que una perfecta que terminas apagando."},
+ {short:"Resumen", tag:"Resumen", title:"Qué cambiaría, en orden", ssh:"SSH dentro de la VPN",
+  body:`<p>1. Eliges la VPN, y das tu OK al proveedor nuevo si hace falta.</p><p>2. Tu laptop, un dispositivo de respaldo y cada servidor se unen a ella.</p><p>3. Pruebas el túnel por la VPN, y la consola web.</p><p>4. Con tu OK en el servidor en vivo: el firewall permite el puerto 22 solo desde la VPN.</p><p>5. Lo mismo para cada uno de tus otros servidores.</p>`,
+  key:"La app no cambia en nada. Solo cambia el camino que usas para llegar al servidor."}]}
+};
+
+// What each step shows in the picture (same in both languages).
+const SHOW = [
+ {k:"problem", bots:"try", w:0},{k:"problem", bots:"try", w:1},{k:"idea", bots:"try", vpn:1},
+ {k:"fix", bots:"blocked", vpn:1, wall:1},{k:"fix", bots:"blocked", vpn:1, wall:1},{k:"idea", bots:"blocked", vpn:1, wall:1, lost:1},
+ {k:"problem", bots:"blocked", vpn:1, wall:1, console:1, w:1},{k:"choice", bots:"blocked", vpn:1, wall:1},{k:"fix", bots:"blocked", vpn:1, wall:1, console:1}];
+const LEARN_AT = [0,1,3,5,6,7];
+
+const $ = id => document.getElementById(id);
+const svg = $("svg"), track = $("track");
+let i = 0, paused = false, lang = "en";
+const seen = new Set([0]);
+try { if (localStorage.getItem("vpnLessonLang") === "es") lang = "es"; } catch (e) {}
+
+function drawScene(L) {
+  svg.innerHTML = `
+<defs>${["cream","blue","org","red","grn","pur"].map(c => `<linearGradient id="gl-${c}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--${c}1)"/><stop offset=".55" stop-color="var(--${c}2)"/></linearGradient><linearGradient id="gr-${c}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--${c}2)"/><stop offset="1" stop-color="var(--${c}3)"/></linearGradient>`).join("")}
+<linearGradient id="pipe" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--vpn)" stop-opacity=".12"/><stop offset=".35" stop-color="var(--vpn)" stop-opacity=".32"/><stop offset="1" stop-color="var(--vpn)" stop-opacity=".18"/></linearGradient><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--red)"/></marker></defs>
+<g id="dc">${blk(700, 312, 150, 12, "cream")}</g>
+<g id="vpn" class="g off">
+  <path d="${path}" fill="none" stroke="var(--shade)" stroke-width="54" stroke-linecap="round" transform="translate(6 10)"/>
+  <path d="${path}" fill="none" stroke="var(--panel)" stroke-width="54" stroke-linecap="round"/>
+  <path d="${path}" fill="none" stroke="var(--vpn)" stroke-opacity=".26" stroke-width="54" stroke-linecap="round"/>
+  <path d="${path}" fill="none" stroke="var(--hi)" stroke-width="8" stroke-linecap="round" transform="translate(0 -15)" opacity=".8"/>
+  <path d="${path}" fill="none" stroke="var(--vpn)" stroke-width="1.8" stroke-dasharray="2 6" transform="translate(0 -27)"/>
+  <path d="${path}" fill="none" stroke="var(--vpn)" stroke-width="1.8" stroke-dasharray="2 6" transform="translate(0 27)"/>
+  ${pill(440, 374, L.vpnNet, {fill: "var(--purple)", stroke: "var(--vpn)"})}
+</g>
+<g id="cloud" class="g">
+  ${blk(440, 222, 46, 22, "cream")}
+  <g stroke="var(--line)" stroke-width="1.6" fill="none"><ellipse cx="440" cy="222" rx="18" ry="9"/><path d="M422 222h36M440 213v18"/></g>
+  ${pill(440, 178, L.internet)}
+</g>
+<g id="ssh" class="g"><path d="${path}" fill="none" stroke="var(--shade)" stroke-width="5" transform="translate(3 7)"/><path d="${path}" fill="none" stroke="var(--ssh)" stroke-width="4" class="flow"/></g>
+<g id="sshLabel"></g>
+<g id="bots" class="g">
+  ${blk(560, 74, 22, 14, "red")}${blk(650, 50, 22, 14, "red")}${blk(750, 82, 22, 14, "red")}
+  <g id="botLines">
+    <path d="M566 96 L 680 268" stroke="var(--red)" stroke-width="2" fill="none" class="flowSlow" marker-end="url(#ah)"/>
+    <path d="M654 72 L 700 266" stroke="var(--red)" stroke-width="2" fill="none" class="flowSlow" marker-end="url(#ah)"/>
+    <path d="M748 104 L 720 266" stroke="var(--red)" stroke-width="2" fill="none" class="flowSlow" marker-end="url(#ah)"/>
+  </g>
+  <g id="botPill"></g>
+</g>
+<g id="wall" class="g off">
+  ${blk(610, 258, 18, 74, "org")}
+  ${pill(610, 222, L.fw, {fill: "light-dark(#fdebd9,#40291a)", stroke: "var(--ssh)"})}
+</g>
+<g id="server">
+  ${blk(730, 300, 58, 56, "blue")}
+  <g stroke="var(--line)" stroke-width="1.6" fill="none"><rect x="714" y="288" width="32" height="9" rx="2"/><rect x="714" y="301" width="32" height="9" rx="2"/></g>
+  <circle cx="741" cy="292.5" r="1.8" fill="var(--ok)" class="ping"/><circle cx="741" cy="305.5" r="1.8" fill="var(--ok)" class="ping"/>
+  <g stroke="var(--line)" stroke-width="1.6"><polygon points="676,318 690,325 690,343 676,336" fill="var(--ssh)"/></g>
+  <text x="664" y="366" font-size="11">22</text>
+  ${pill(730, 452, "app-server")}
+</g>
+<g id="pc">
+  ${blk(150, 330, 78, 16, "cream")}
+  ${laptop(152, 330, "light-dark(#c9bff0,#5b4c8f)")}
+  ${pill(150, 410, L.you)}
+</g>
+<g id="lost" class="g off">
+  ${blk(150, 150, 56, 12, "cream")}
+  <g opacity=".8">${laptop(152, 150, "light-dark(#9aa0ab,#3a3f4a)")}</g>
+  <path d="M118 96 L186 158 M186 96 L118 158" stroke="var(--red)" stroke-width="5" stroke-linecap="round"/>
+  ${pill(150, 72, L.lost, {fill: "var(--redSoft)", stroke: "var(--red)", color: "var(--red)"})}
+</g>
+<g id="console" class="g off">
+  <path d="M190 352 C 250 452, 360 452, 400 446" fill="none" stroke="var(--ok)" stroke-width="2.2" stroke-dasharray="6 6"/>
+  <path d="M480 446 C 600 450, 650 420, 690 372" fill="none" stroke="var(--ok)" stroke-width="2.2" stroke-dasharray="6 6"/>
+  ${blk(440, 436, 40, 10, "grn")}
+  ${pill(440, 412, L.console, {fill: "light-dark(#e7f3da,#24321a)", stroke: "var(--ok)"})}
+</g>`;
+}
+
+function show(n) {
+  i = Math.max(0, Math.min(SHOW.length - 1, n)); seen.add(i);
+  const L = T[lang], s = L.steps[i], v = SHOW[i], N = SHOW.length;
+  $("count").textContent = L.step(i + 1, N);
+  $("count2").textContent = L.stepOf(i + 1, N);
+  const t = $("tag"); t.className = "tag " + v.k; t.textContent = s.tag;
+  $("title").textContent = s.title;
+  $("body").innerHTML = s.body + `<div class="key ${v.w ? "w" : "k"}"><small>${v.w ? L.watch : L.keyIdea}</small>${s.key}</div>`;
+  $("back").disabled = i === 0;
+  $("nextLabel").textContent = i < N - 1 ? L.next + L.steps[i + 1].short : L.again;
+  for (const g of ["vpn", "wall", "lost", "console"]) $(g).classList.toggle("off", !v[g]);
+  $("botLines").classList.toggle("dim", v.bots !== "try");
+  $("botPill").innerHTML = v.bots === "try"
+    ? pill(650, 128, L.botsTry, {fill: "var(--redSoft)", stroke: "var(--red)", color: "var(--red)"})
+    : pill(650, 128, L.botsNo);
+  $("sshLabel").innerHTML = pill(440, 290, s.ssh, {stroke: v.vpn ? "var(--vpn)" : "var(--ssh)"});
+  svg.setAttribute("aria-label", s.title);
+  const st = L.stats;
+  $("stats").innerHTML = [
+    [st[0], v.wall ? st[2] : st[1], v.wall ? "good" : "bad"],
+    [st[3], v.bots === "try" ? st[4] : st[5], v.bots === "try" ? "bad" : "good"],
+    [st[6], v.vpn ? "SSH + WireGuard" : "SSH", "good"],
+    [st[7], v.vpn ? "ssh -L … @100.x" : "ssh -L … " + st[8], ""]
+  ].map(([l, val, c]) => `<div class="stat ${c}"><small>${l}</small><b>${val}</b></div>`).join("");
+  track.innerHTML = L.steps.map((x, k) => `<button type="button" data-n="${k}" class="${k === i ? "on" : seen.has(k) ? "seen" : ""}" aria-current="${k === i ? "step" : "false"}"><span>${k + 1}</span>${x.short}</button>`).join("");
+  { const c = track.children[i]; track.scrollTo({left: c.offsetLeft - (track.clientWidth - c.offsetWidth) / 2}); }
+  $("learn").innerHTML = L.learn.map((l, k) => `<li class="${i >= LEARN_AT[k] ? "done" : ""}">${l}</li>`).join("");
+  window.claude?.hot?.snapshot?.(() => ({i, lang}));
+}
+
+function setLang(l) {
+  lang = l; const L = T[l];
+  document.documentElement.lang = l;
+  try { localStorage.setItem("vpnLessonLang", l); } catch (e) {}
+  document.querySelectorAll("[data-t]").forEach(el => { el.textContent = L[el.dataset.t]; });
+  document.querySelectorAll("[data-lang]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.lang === l)));
+  $("pause").textContent = paused ? L.play : L.pause;
+  drawScene(L); setPause(paused); show(i);
+}
+function setPause(p) { paused = p; $("stage").classList.toggle("paused", p); $("pause").textContent = p ? T[lang].play : T[lang].pause; }
+
+$("back").addEventListener("click", () => show(i - 1));
+$("next").addEventListener("click", () => show(i < SHOW.length - 1 ? i + 1 : 0));
+$("pause").addEventListener("click", () => setPause(!paused));
+$("replay").addEventListener("click", () => { drawScene(T[lang]); setPause(false); show(i); });
+document.querySelectorAll("[data-lang]").forEach(b => b.addEventListener("click", () => setLang(b.dataset.lang)));
+track.addEventListener("click", e => { const b = e.target.closest("button"); if (b) show(+b.dataset.n); });
+addEventListener("keydown", e => {
+  if (e.key === "ArrowRight") show(i + 1);
+  else if (e.key === "ArrowLeft") show(i - 1);
+  else if (e.key === " " && !(e.target instanceof HTMLButtonElement)) { e.preventDefault(); setPause(!paused); }
+});
+const start = d => { i = d?.i ?? 0; if (d?.lang) lang = d.lang; setLang(lang); };
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+}
+</script>
+</body>
+</html>
