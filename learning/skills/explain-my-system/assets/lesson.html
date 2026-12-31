@@ -101,7 +101,7 @@ code{background:var(--bg);border:1px solid var(--grid);border-radius:6px;padding
 .learn li.done::before{background:var(--green)}
 .steps{border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:14px}
 .steps .top{margin-bottom:8px}
-.track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:4px}
+.track{position:relative;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:4px}
 .track button{flex:1 0 88px;scroll-snap-align:start;background:none;border:0;padding:4px 2px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;color:var(--soft);min-height:44px;position:relative}
 .track button::after{content:"";position:absolute;top:19px;left:calc(50% + 17px);right:calc(-50% + 17px);border-top:1.5px solid var(--grid)}
 .track button:last-child::after{display:none}
@@ -383,7 +383,7 @@ function show(n) {
     [st[7], v.vpn ? "ssh -L … @100.x" : "ssh -L … " + st[8], ""]
   ].map(([l, val, c]) => `<div class="stat ${c}"><small>${l}</small><b>${val}</b></div>`).join("");
   track.innerHTML = L.steps.map((x, k) => `<button type="button" data-n="${k}" class="${k === i ? "on" : seen.has(k) ? "seen" : ""}" aria-current="${k === i ? "step" : "false"}"><span>${k + 1}</span>${x.short}</button>`).join("");
-  track.children[i].scrollIntoView({block: "nearest", inline: "nearest"});
+  { const c = track.children[i]; track.scrollTo({left: c.offsetLeft - (track.clientWidth - c.offsetWidth) / 2}); }
   $("learn").innerHTML = L.learn.map((l, k) => `<li class="${i >= LEARN_AT[k] ? "done" : ""}">${l}</li>`).join("");
   window.claude?.hot?.snapshot?.(() => ({i, lang}));
 }
