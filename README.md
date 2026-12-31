@@ -7,7 +7,7 @@ Short, practical skills for Claude, Codex and other AI assistants that support [
 | Area | What it helps with | Skills |
 |---|---|---|
 | [Software engineering](software-engineering/) | Planning, writing, testing and reviewing code. | 3 |
-| [Content creation](content-creation/) | Planning, designing and improving videos, posts, picture books and brand visuals. | 7 |
+| [Content creation](content-creation/) | Planning, designing and improving videos, posts, picture books and brand visuals. | 8 |
 | [Productivity](productivity/) | Planning your week, starting stuck projects, preparing for meetings and making decisions. | 5 |
 | [Marketing](marketing/) | Positioning, offers, campaigns and copy. | Coming soon |
 | [Humanizing your AI](humanizing-your-ai/) | Making AI writing and replies sound natural and personal. | 1 |
